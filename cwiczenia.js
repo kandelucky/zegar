@@ -185,6 +185,7 @@ const CW_PO_ZA = [
 // tm = minutes from 12:00 (level 4 every 15, levels 5–6 every 5) — both hands; p.zapis(tm) = „07:45" or „Za piętnaście ósma"
 const cwCyfry = tm => String(Math.floor(tm / 60) || 12).padStart(2, '0') + ':' + String(tm % 60).padStart(2, '0');
 function cwZdanie(tm) {                          // minute names as in level 3 (MINUTY) — „piętnaście", not „kwadrans"
+  if (EN) return duza(napis(tm).filter(Boolean).join(' '));   // English keeps „quarter past"
   const g = Math.floor(tm / 60) % 12, m = tm % 60, n = (g + 1) % 12;
   // po → this hour (pięć po szóstej) · wpół do → the next one, -ej form (wpół do siódmej) · za → the next one (za pięć siódma)
   return duza(m === 0 ? GODZ[g] : `${MINUTY[m / 5]} ${m < 30 ? GODZ_EJ[g] : m === 30 ? GODZ_EJ[n] : GODZ[n]}`);

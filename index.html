@@ -14,7 +14,14 @@
 <script>
   // Motyw from ☰ — three themes for the child; the saved choice is applied before first paint, so the cream one does not flash.
   // Same key as in the simulator (sim.html: KEY + "-theme") — its theme choice and the one in ☰ are one and the same.
-  const MOTYWY = [['szkola-krem', 'Kremowy'], ['szkola-blekit', 'Błękitny'], ['szkola-noc', 'Nocny']];
+  // Language from ☰ (pl / en); a change reloads the page. ?jezyk=en for checking. tr(pl, en) — the text for the current one
+  let JEZYK = 'pl';
+  try { JEZYK = new URLSearchParams(location.search).get('jezyk') || localStorage.getItem('zegar-jezyk') || 'pl'; } catch (e) {}
+  if (JEZYK !== 'en') JEZYK = 'pl';
+  const EN = JEZYK === 'en';
+  const tr = (pl, en) => EN ? en : pl;
+  document.documentElement.lang = JEZYK;
+  const MOTYWY = [['szkola-krem', tr('Kremowy', 'Cream')], ['szkola-blekit', tr('Błękitny', 'Blue')], ['szkola-noc', tr('Nocny', 'Night')]];
   try { const m = localStorage.getItem('zegar-theme'); if (MOTYWY.some(([k]) => k === m)) document.documentElement.dataset.theme = m; } catch (e) {}
 </script>
 <script src="lib/tailwind.js"></script>
@@ -456,15 +463,15 @@
       </label>
       <span class="text-lg font-bold mr-auto" id="tytul">Start</span>
       <!-- 🕓 clock appearance: before ⚙, only on screens with a clock -->
-      <label for="wyglad" id="przycisk-wygladu" class="btn btn-ghost btn-square" aria-label="Wygląd zegara" hidden>
+      <label for="wyglad" id="przycisk-wygladu" class="btn btn-ghost btn-square" aria-label="Wygląd zegara" data-en-label="Clock look" hidden>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
       </label>
-      <label for="ustawienia" id="przycisk-ustawien" class="btn btn-ghost btn-square" aria-label="Ustawienia" hidden>
+      <label for="ustawienia" id="przycisk-ustawien" class="btn btn-ghost btn-square" aria-label="Ustawienia" data-en-label="Settings" hidden>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
       </label>
       <span class="licznik" id="licznik" hidden></span>
       <!-- 💡 the level's tutorial once more (samouczki.js) — only in a round of a level that has one -->
-      <button id="przycisk-pomoc" class="btn btn-ghost btn-square" aria-label="Jak to działa?" hidden>
+      <button id="przycisk-pomoc" class="btn btn-ghost btn-square" aria-label="Jak to działa?" data-en-label="How does it work?" hidden>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg>
       </button>
       <!-- 🏠: one tap to Start, from any screen; right edge, after ⚙ / the counter; hidden on Start -->
@@ -495,7 +502,7 @@
         <!-- ▾ field above the clock: the task name; a tap — which tasks (mixed or a single type);
              🔊 — in the corner of the card, 🎲 — at the bottom of the card -->
         <div class="dropdown dropdown-center pole-box">
-          <div tabindex="0" role="button" class="pole" id="pole" aria-label="Zadania"></div>
+          <div tabindex="0" role="button" class="pole" id="pole" aria-label="Zadania" data-en-label="Tasks"></div>
           <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-30 w-full p-2 shadow text-base" id="rodzaj-menu"></ul>
         </div>
         <div class="zegar-rog">
@@ -509,19 +516,19 @@
               <div class="napis-blok">
                 <p class="napis" id="napis"></p>
               </div>
-              <div class="zaslona" aria-label="Pokaż godzinę"><b>Która godzina?</b><small>Dotknij</small></div>
+              <div class="zaslona" aria-label="Pokaż godzinę" data-en-label="Show the time"><b data-en="What time is it?">Która godzina?</b><small data-en="Tap">Dotknij</small></div>
             </div>
           </div>
           <div class="wpisz" id="wpisz" hidden>
-            <div class="wpisz-pole g"><div class="kolo" id="kolo-g" aria-label="Godzina"></div>
+            <div class="wpisz-pole g"><div class="kolo" id="kolo-g" aria-label="Godzina" data-en-label="Hour"></div>
               <span><button class="btn btn-sm" data-krok="1">▲</button><button class="btn btn-sm" data-krok="-1">▼</button></span></div>
             <span>:</span>
-            <div class="wpisz-pole m"><div class="kolo" id="kolo-m" aria-label="Minuty"></div>
+            <div class="wpisz-pole m"><div class="kolo" id="kolo-m" aria-label="Minuty" data-en-label="Minutes"></div>
               <span><button class="btn btn-sm" data-krok="1">▲</button><button class="btn btn-sm" data-krok="-1">▼</button></span></div>
           </div>
           <div class="zadanie-dol">
-            <button id="sprawdz-wpis" class="btn btn-primary">Sprawdź</button>
-            <button class="btn btn-primary losuj" aria-label="Inne zadanie">
+            <button id="sprawdz-wpis" class="btn btn-primary" data-en="Check">Sprawdź</button>
+            <button class="btn btn-primary losuj" aria-label="Inne zadanie" data-en-label="Another task">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><g class="oczka" fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/></g></svg>
             </button>
           </div>
@@ -529,12 +536,12 @@
         <!-- the task in the modes Przeczytaj · Według cyfr · Posłuchaj: what to set + Sprawdź; 🔊 in the corner -->
         <div class="zadanie" id="zadanie" hidden>
           <b id="zad-tresc"></b>
-          <button id="powiedz" class="btn btn-ghost btn-circle btn-sm glos-rog" aria-label="Przeczytaj zadanie" hidden>
+          <button id="powiedz" class="btn btn-ghost btn-circle btn-sm glos-rog" aria-label="Przeczytaj zadanie" data-en-label="Read the task aloud" hidden>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
           </button>
           <div class="zadanie-dol">
-            <button id="sprawdz" class="btn btn-primary">Sprawdź</button>
-            <button class="btn btn-primary losuj" aria-label="Inne zadanie">
+            <button id="sprawdz" class="btn btn-primary" data-en="Check">Sprawdź</button>
+            <button class="btn btn-primary losuj" aria-label="Inne zadanie" data-en-label="Another task">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><g class="oczka" fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/></g></svg>
             </button>
           </div>
@@ -544,7 +551,7 @@
   </div>
 
   <div class="drawer-side z-10">
-    <label for="menu" aria-label="Zamknij menu" class="drawer-overlay"></label>
+    <label for="menu" aria-label="Zamknij menu" data-en-label="Close the menu" class="drawer-overlay"></label>
     <nav class="bg-base-100 min-h-full w-72 py-3">
       <ul class="menu w-full text-base" id="menu-nawigacja"></ul>
     </nav>
@@ -556,21 +563,21 @@
   <input id="ustawienia" type="checkbox" class="drawer-toggle">
   <div class="drawer-content"></div>
   <div class="drawer-side z-20">
-    <label for="ustawienia" aria-label="Zamknij ustawienia" class="drawer-overlay"></label>
+    <label for="ustawienia" aria-label="Zamknij ustawienia" data-en-label="Close the settings" class="drawer-overlay"></label>
     <nav class="bg-base-100 min-h-full w-80 py-3">
       <!-- ✕: the panel covers almost the whole screen — closes with one tap, at the right edge of the title row -->
       <div class="ustaw-glowa">
-        <p class="ustaw-tytul">Ustawienia</p>
-        <label for="ustawienia" class="btn btn-ghost btn-square" aria-label="Zamknij ustawienia">
+        <p class="ustaw-tytul" data-en="Settings">Ustawienia</p>
+        <label for="ustawienia" class="btn btn-ghost btn-square" aria-label="Zamknij ustawienia" data-en-label="Close the settings">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </label>
       </div>
-      <div class="ustaw-grupa"><span>Wskazówka minutowa</span><div class="join" id="u-krok"></div></div>
-      <div class="ustaw-grupa" id="g-po13"><span>Cyfry po południu</span><div class="join" id="u-po13"></div></div>
-      <div class="ustaw-grupa"><span>Dźwięki</span><div class="join" id="u-dzwieki"></div></div>
-      <div class="ustaw-grupa" id="g-glos" hidden><span>Głos</span>
-        <div class="join"><button class="join-item btn btn-sm" id="u-glos">Ustawienia głosu</button></div>
-        <p>Google ⚙ → Zainstaluj dane głosowe → polski</p>
+      <div class="ustaw-grupa"><span data-en="Minute hand">Wskazówka minutowa</span><div class="join" id="u-krok"></div></div>
+      <div class="ustaw-grupa" id="g-po13"><span data-en="Afternoon numbers">Cyfry po południu</span><div class="join" id="u-po13"></div></div>
+      <div class="ustaw-grupa"><span data-en="Sounds">Dźwięki</span><div class="join" id="u-dzwieki"></div></div>
+      <div class="ustaw-grupa" id="g-glos" hidden><span data-en="Voice">Głos</span>
+        <div class="join"><button class="join-item btn btn-sm" id="u-glos" data-en="Voice settings">Ustawienia głosu</button></div>
+        <p data-en="Google ⚙ → Install voice data → English">Google ⚙ → Zainstaluj dane głosowe → polski</p>
       </div>
     </nav>
   </div>
@@ -581,16 +588,16 @@
   <input id="wyglad" type="checkbox" class="drawer-toggle">
   <div class="drawer-content"></div>
   <div class="drawer-side z-20">
-    <label for="wyglad" aria-label="Zamknij wygląd zegara" class="drawer-overlay"></label>
+    <label for="wyglad" aria-label="Zamknij wygląd zegara" data-en-label="Close clock look" class="drawer-overlay"></label>
     <nav class="bg-base-100 min-h-full w-80 py-3">
       <div class="ustaw-glowa">
-        <p class="ustaw-tytul">Wygląd zegara</p>
-        <label for="wyglad" class="btn btn-ghost btn-square" aria-label="Zamknij wygląd zegara">
+        <p class="ustaw-tytul" data-en="Clock look">Wygląd zegara</p>
+        <label for="wyglad" class="btn btn-ghost btn-square" aria-label="Zamknij wygląd zegara" data-en-label="Close clock look">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </label>
       </div>
       <ul class="menu w-full text-base" id="menu-wyglad"></ul>
-      <div class="ustaw-grupa"><span>Animacja dnia i nocy na tarczy</span><div class="join" id="u-niebo"></div></div>
+      <div class="ustaw-grupa"><span data-en="Day and night animation on the dial">Animacja dnia i nocy na tarczy</span><div class="join" id="u-niebo"></div></div>
     </nav>
   </div>
 </div>
@@ -603,6 +610,11 @@
 const NS = 'http://www.w3.org/2000/svg';
 const napisEl = document.getElementById('napis');
 const menuEl = document.getElementById('menu');
+// static HTML texts in English: data-en — the content, data-en-label — aria-label
+if (EN) {
+  document.querySelectorAll('[data-en]').forEach(e => { e.innerHTML = e.dataset.en; });
+  document.querySelectorAll('[data-en-label]').forEach(e => e.setAttribute('aria-label', e.dataset.enLabel));
+}
 
 // ---- how times are said ----
 // index 0 = dwunasta
@@ -618,20 +630,40 @@ const JEDN = ['', '', 'dwie', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', '
 const ileMinut = n => n < 20 ? JEDN[n] : 'dwadzieścia' + (n > 20 ? ' ' + (n === 21 ? 'jeden' : JEDN[n - 20]) : '');
 
 // tm: whole minutes since 12:00 → [minute part, hour part]
-function napis(tm) {
+let napis = function (tm) {
   const h = Math.floor(tm / 60) % 12, m = tm % 60, nast = (h + 1) % 12;
   if (m === 0)  return ['', GODZ[h]];
   if (m < 30)   return [PO[m] || (m === 1 ? 'minuta po' : ileMinut(m) + ' po'), GODZ_EJ[h]];
   if (m === 30) return ['wpół do', GODZ_EJ[nast]];
   return [ZA[m] || (m === 59 ? 'za minutę' : 'za ' + ileMinut(60 - m)), GODZ[nast]];
+};
+// English: „five past three", „half past three", „quarter to four", „seven minutes past eight", „three o'clock"
+const HOURS_EN = ['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+const NUM_EN = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+                'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const minEn = n => n < 20 ? NUM_EN[n] : 'twenty' + (n > 20 ? '-' + NUM_EN[n - 20] : '');
+function napisEn(tm) {
+  const h = Math.floor(tm / 60) % 12, m = tm % 60, nast = (h + 1) % 12;
+  if (m === 0) return ['', HOURS_EN[h] + " o'clock"];
+  if (m === 15 || m === 30 || m === 45) return [m === 15 ? 'quarter past' : m === 30 ? 'half past' : 'quarter to', HOURS_EN[m < 45 ? h : nast]];
+  const n = m < 30 ? m : 60 - m, slowo = m < 30 ? 'past' : 'to';
+  return [n % 5 ? `${minEn(n)} minute${n > 1 ? 's' : ''} ${slowo}` : `${minEn(n)} ${slowo}`, HOURS_EN[m < 30 ? h : nast]];
 }
-// tm: minutes since midnight (0…1439) → 24 h, as in the textbook and on a phone: 0:40, 8:20, 20:20
-const cyfrowo = tm => `${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}`;
+if (EN) napis = napisEn;
+// tm: minutes since midnight (0…1439) → 24 h, as in the textbook and on a phone: 0:40, 8:20, 20:20.
+// English — 12 h with am / pm: 12:40 am, 8:20 am, 8:20 pm
+const amPm = tm => tm % 1440 < 720 ? 'am' : 'pm';
+const cyfry12 = tm => `${Math.floor(tm / 60) % 12 || 12}:${String(tm % 60).padStart(2, '0')}`;
+const cyfrowo = EN ? tm => `${cyfry12(tm)} ${amPm(tm)}`
+  : tm => `${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}`;
 // time of day under the words: 5–11 rano · 12–17 po południu · 18–22 wieczorem · 23–4 w nocy
+const PORY_DNIA = EN ? ['in the morning', 'in the afternoon', 'in the evening', 'at night'] : ['rano', 'po południu', 'wieczorem', 'w nocy'];
 function pora(tm) {
   const g = Math.floor(tm / 60);
-  return g >= 5 && g < 12 ? 'rano' : g >= 12 && g < 18 ? 'po południu' : g >= 18 && g < 23 ? 'wieczorem' : 'w nocy';
+  return PORY_DNIA[g >= 5 && g < 12 ? 0 : g >= 12 && g < 18 ? 1 : g >= 18 && g < 23 ? 2 : 3];
 }
+// under the sky window on the dial: English shorter („afternoon") — the window is narrow
+const poraOkna = tm => EN ? pora(tm).replace(/^(in the|at) /, '') : pora(tm);
 
 const duza = s => s.charAt(0).toUpperCase() + s.slice(1);
 const slowami = tm => duza(napis(tm).filter(Boolean).join(' ')) + ' ' + pora(tm);
@@ -646,8 +678,8 @@ function pokazNapis() {
   napisEl.textContent = '';
   napisEl.classList.toggle('cyfry', zapis === 'cyfry');
   if (zapis === 'cyfry') {
-    const [gg, mm] = cyfrowo(tk).split(':');
-    napisEl.innerHTML = `<span class="g">${gg}</span>:<span class="m">${mm}</span>`;
+    const [gg, mm] = (EN ? cyfry12(tk) : cyfrowo(tk)).split(':');
+    napisEl.innerHTML = `<span class="g">${gg}</span>:<span class="m">${mm}</span>` + (EN ? ` <small>${amPm(tk)}</small>` : '');
     return;
   }
   const [m, g] = napis(tk);
@@ -670,10 +702,12 @@ if (glos && !tts) glos.getVoices();          // Chrome loads the voices only aft
 function mow(tekst) {
   if (!glos) return;
   glos.cancel();                             // a new press interrupts the previous one
-  if (tts) { tts.speak({ text: tekst, lang: 'pl-PL' }).catch(e => log(`mow: ${e.message}`)); return; }
+  const lang = tr('pl-PL', 'en-GB');
+  if (tts) { tts.speak({ text: tekst, lang }).catch(e => log(`mow: ${e.message}`)); return; }
   const u = new SpeechSynthesisUtterance(tekst);
-  u.lang = 'pl-PL';
-  const pl = glos.getVoices().find(v => /^pl/i.test(v.lang));
+  u.lang = lang;
+  const glosy = glos.getVoices();
+  const pl = glosy.find(v => v.lang.replace('_', '-') === lang) || glosy.find(v => v.lang.startsWith(JEZYK));
   if (pl) u.voice = pl;
   glos.speak(u);
 }
@@ -694,11 +728,12 @@ if (ustawieniaTel) {
 }
 
 // ---- clock appearance ----
-const STYLE = [['szkolny', 'Szkolny'], ['minimalny', 'Minimalny'], ['klasyczny', 'Klasyczny']];
-const CYFRY = [['zwykle', 'Zwykłe'], ['minuty', 'Z minutami'], ['brak', 'Bez cyfr'], ['cztery', 'Tylko 12, 3, 6, 9'], ['rzymskie', 'Rzymskie']];
+const STYLE = [['szkolny', tr('Szkolny', 'School')], ['minimalny', tr('Minimalny', 'Minimal')], ['klasyczny', tr('Klasyczny', 'Classic')]];
+const CYFRY = [['zwykle', tr('Zwykłe', 'Plain')], ['minuty', tr('Z minutami', 'With minutes')], ['brak', tr('Bez cyfr', 'No numbers')],
+               ['cztery', tr('Tylko 12, 3, 6, 9', 'Only 12, 3, 6, 9')], ['rzymskie', tr('Rzymskie', 'Roman')]];
 // „Cyfry po południu" in ⚙: with „24", after 12:00 the dial switches to 13 … 23 by itself. Only for the Szkolny dial with
 // Zwykłe / Z minutami digits — otherwise the group is not shown in ⚙.
-const PO13 = [['nie', '12'], ['tak', '24'], ['oba', 'Oba']];   // Oba — small 13 … 24 on the inside
+const PO13 = [['nie', '12'], ['tak', '24'], ['oba', tr('Oba', 'Both')]];   // Oba — small 13 … 24 on the inside
 const po13Tu = () => styl === 'szkolny' && (cyfry === 'zwykle' || cyfry === 'minuty');
 const na13 = () => po13 === 'tak' && po13Tu();
 const oba = () => po13 === 'oba' && po13Tu();
@@ -717,7 +752,7 @@ try {   // migrates the old saved digits 'od13' → Zwykłe + „Cyfry po połud
 } catch (e) {}
 
 // switches in the ⚙ settings (widok 'zegar')
-const KROKI = [['5', 'Co 5 min'], ['1', 'Co 1 min']];
+const KROKI = [['5', tr('Co 5 min', 'Every 5 min')], ['1', tr('Co 1 min', 'Every 1 min')]];
 const ZAPISY = [['slowa', 'Słowami'], ['cyfry', 'Cyframi']];
 const PORY = [['przed', '☀ Przed południem'], ['po', '☾ Po południu']];
 let krok = +zapisane('zegar-krok', KROKI);
@@ -727,9 +762,9 @@ let zapis = zapisane('zegar-zapis', ZAPISY);
 // moving a hand covers it again
 const ZAKRYCIA = [['nie', 'Nie'], ['tak', 'Tak']];
 // „Dźwięki": click, hand tick, right / wrong — dzwieki.js remembers the choice itself
-const DZWIEKI = [['tak', 'Włączone'], ['nie', 'Wyłączone']];
+const DZWIEKI = [['tak', tr('Włączone', 'On')], ['nie', tr('Wyłączone', 'Off')]];
 // „Animacja dnia i nocy na tarczy" in 🕓: Wyłączone = no sky window on the dial; the time of day under it stays
-const DZIEN_NOC = [['tak', 'Włączone'], ['nie', 'Wyłączone']];
+const DZIEN_NOC = DZWIEKI;
 let dzienNoc = zapisane('zegar-niebo', DZIEN_NOC);
 let zakryj = 'nie';   // ⚙ has no „Zakryj godzinę" switch — the card is never covered
 let odkryta = false;
@@ -799,7 +834,7 @@ function okienkoNieba(svg) {
     `<text class="okno-pora" x="100" y="${y + hh + 9}" text-anchor="middle"></text>`;
   svg.querySelector('.s-tlo, .m-tlo, .k-tlo').after(g);
   const napis = g.querySelector('text');
-  return Niebo(g.querySelector('svg'), tm => { napis.textContent = pora(tm); });
+  return Niebo(g.querySelector('svg'), tm => { napis.textContent = poraOkna(tm); });
 }
 
 // with „Cyfry po południu": „24" the dial follows ☀/☾ by itself
@@ -868,8 +903,9 @@ const IKONA_GLOS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
 // Trening is one screen, without tabs: every new task is of a random type („Wszystko na zmianę") or always of the type
 // chosen in the ▾ field. odczytaj = „Która godzina?" + wheels.
 // Names: every type has its own, the same in the ▾ field and in the list
-const RODZAJE = [['mix', 'Wszystko na zmianę'], ['odczytaj', 'Która godzina?'], ['slowa', 'Przeczytaj i ustaw'],
-                 ['cyfry', 'Ustaw według cyfr'], ['sluch', 'Posłuchaj i ustaw']];
+const RODZAJE = [['mix', tr('Wszystko na zmianę', 'Mix it up')], ['odczytaj', tr('Która godzina?', 'What time is it?')],
+                 ['slowa', tr('Przeczytaj i ustaw', 'Read and set')], ['cyfry', tr('Ustaw według cyfr', 'Set by the numbers')],
+                 ['sluch', tr('Posłuchaj i ustaw', 'Listen and set')]];
 let rodzaj = zapisane('zegar-rodzaj', RODZAJE);
 if (rodzaj === 'sluch' && !glos) rodzaj = 'mix';
 let tryb = 'odczytaj';                     // type of the current task
@@ -886,11 +922,12 @@ function pokazPole(stan = '') {
   const s = stan === 'dobrze' || stan === 'pokaz' ? stan : '';
   poleEl.classList.toggle('dobrze', s === 'dobrze');
   poleEl.classList.toggle('zle', s === 'pokaz');
-  poleEl.innerHTML = s === 'dobrze' ? '<span>Dobrze!</span>' : s === 'pokaz' ? '<span>Popatrz, tak:</span>'
+  poleEl.innerHTML = s === 'dobrze' ? `<span>${tr('Dobrze!', 'Well done!')}</span>` : s === 'pokaz' ? `<span>${tr('Popatrz, tak:', 'Look, like this:')}</span>`
     : (rodzaj === 'mix' ? IKONA_LOS : '') + `<span>${RODZAJE.find(([k]) => k === tryb)[1]}</span>` + IKONA_ROZWIN;
 }
 const nieboCel = () => tryb === 'odczytaj' || !zad ? tCiagly() : zad.cel;
 const tekstZadania = () => tryb === 'cyfry' ? cyfrowo(zad.cel) : slowami(zad.cel);
+const nazwaWidoku = k => WIDOKI.find(([x]) => x === k)[1];
 
 function zbudujRodzaje() {
   const ul = document.getElementById('rodzaj-menu');
@@ -957,7 +994,7 @@ function pokazWpis(stan = '') {
 // (23 → 00, 55 → 00); a big number in the middle, faded neighbours above and below it; released — it snaps to the nearest,
 // a fast flick carries on. Mouse wheel — by one. ile — the range (24 · 60), co — the step (minutes: the ⚙ step)
 const KOLO_WIERSZ = 22;                          // 5 numbers are visible: 2 above, the middle one, 2 below
-function Kolo(el, ile, co) {
+function Kolo(el, ile, co, pisz = dwie) {
   let pos = 0, jazda = 0, byla = 0, cel0 = 0;      // pos — which number is in the middle (in rows, not wrapped) · cel0 — where it is heading
   const n = () => ile / co;
   const wiersze = [-3, -2, -1, 0, 1, 2, 3].map(k => { const d = h('div', 'kolo-l'); el.append(d); return [k, d]; });
@@ -965,7 +1002,7 @@ function Kolo(el, ile, co) {
     const N = n(), baza = Math.round(pos);
     wiersze.forEach(([k, d]) => {
       const i = baza + k, y = (i - pos) * KOLO_WIERSZ;
-      d.textContent = dwie((i % N + N) % N * co);
+      d.textContent = pisz((i % N + N) % N * co);
       d.style.transform = `translateY(${y - KOLO_WIERSZ / 2}px)`;
       d.style.opacity = Math.max(0, 1 - Math.abs(y) / (KOLO_WIERSZ * 3.2));
       d.classList.toggle('srodek', k === 0);
@@ -1009,8 +1046,8 @@ function Kolo(el, ile, co) {
     co(c) { const v = this.get(); co = c; this.set(Math.round(v / c) * c % 60); }
   };
 }
-const koloG = Kolo(document.getElementById('kolo-g'), 24, 1), koloM = Kolo(document.getElementById('kolo-m'), 60, krok);
-function wpiszPola(tm) { koloG.set(Math.floor(tm / 60)); koloM.set(tm % 60); }
+const koloG = EN ? Kolo(document.getElementById('kolo-g'), 12, 1, v => String(v || 12)) : Kolo(document.getElementById('kolo-g'), 24, 1), koloM = Kolo(document.getElementById('kolo-m'), 60, krok);
+function wpiszPola(tm) { koloG.set(Math.floor(tm / 60) % (EN ? 12 : 24)); koloM.set(tm % 60); }
 function nowyWpis() { wpis = { bledy: 0, koniec: false }; wpiszPola(720); pokazWpis(); }
 // ▲▼ next to a wheel — by one, for a quick correction
 document.querySelectorAll('.wpisz-pole').forEach(pole => {
@@ -1021,7 +1058,7 @@ document.querySelectorAll('.wpisz-pole').forEach(pole => {
 sprawdzWpisEl.onclick = () => {
   const z = wpis;
   if (!z || z.koniec) return;
-  const cel = tDoby(), odp = koloG.get() * 60 + koloM.get(), dobrze = odp === cel;
+  const cel = tDoby(), odp = koloG.get() * 60 + koloM.get(), dobrze = odp === (EN ? cel % 720 : cel);   // English: 12 h, am / pm from the sky
   Dzwiek.ocena(dobrze);
   log(`wpisz ${cyfrowo(cel)}: ${dobrze ? '✓' : '✗ ' + cyfrowo(odp)}`);
   if (dobrze) {
@@ -1047,7 +1084,7 @@ function pokazZadanie(stan = '') {
   zadanieEl.classList.toggle('zle', stan === 'zle' || stan === 'pokaz');
   if (tryb !== 'odczytaj') pokazPole(stan);
   const widac = tryb !== 'sluch' || stan === 'dobrze' || stan === 'pokaz';   // by ear — the text only after the answer
-  if (widac) zadTrescEl.textContent = tekstZadania(); else zadTrescEl.innerHTML = `${IKONA_GLOS} Posłuchaj`;
+  if (widac) zadTrescEl.textContent = tekstZadania(); else zadTrescEl.innerHTML = `${IKONA_GLOS} ${tr('Posłuchaj', 'Listen')}`;
   zadTrescEl.classList.toggle('duze', widac && tryb === 'cyfry');
   sprawdzEl.disabled = stan === 'dobrze' || stan === 'pokaz';
 }
@@ -1270,7 +1307,8 @@ function otworzPoziom(n) {
 
 // ---- views: Start — the clock to drag and two buttons Trening · Ćwiczenia; ☰ on every screen (instead of ←):
 // Start · Trening · Lekcje · the exercise levels · Karty pracy · Motyw. Trening has the key 'zegar'. ----
-const WIDOKI = [['start', 'Start'], ['karty', 'Lekcje'], ['cwiczenia', 'Ćwiczenia'], ['zegar', 'Trening'], ['druk', 'Karty pracy']];
+const WIDOKI = [['start', 'Start'], ['karty', tr('Lekcje', 'Lessons')], ['cwiczenia', tr('Ćwiczenia', 'Exercises')],
+                ['zegar', tr('Trening', 'Practice')], ['druk', tr('Karty pracy', 'Worksheets')]];
 let widok = 'start';   // the app always opens on Start
 const ekran = () => widok === 'start' ? 'start' : widok === 'zegar' ? 'zegar' : widok === 'druk' ? 'druk'
   : widok === 'karty' ? (lekcja < 0 ? 'lekcje' : 'lekcja-' + (lekcja + 1))
@@ -1319,24 +1357,24 @@ function zbudujNawigacje() {
     gdzie.append(li);
   };
   pozycja('Start', widok === 'start', () => idzDo('start'));
-  pozycja('Trening', widok === 'zegar', () => idzDo('zegar'));
-  pozycja('Lekcje', widok === 'karty', () => idzDo('karty'));   // Lekcje — reachable only from here
+  pozycja(nazwaWidoku('zegar'), widok === 'zegar', () => idzDo('zegar'));
+  pozycja(nazwaWidoku('karty'), widok === 'karty', () => idzDo('karty'));   // Lekcje — reachable only from here
   // Ćwiczenia — the levels in one submenu; open when we are in Ćwiczenia
   const li = h('li'), det = h('details'), pod = h('ul');
   det.open = widok === 'cwiczenia';
-  det.append(h('summary', null, 'Ćwiczenia'), pod);
+  det.append(h('summary', null, nazwaWidoku('cwiczenia')), pod);
   li.append(det);
   ul.append(li);
   POZIOMY.forEach((p, i) => pozycja(`${p.nazwa} · ${p.temat}`, widok === 'cwiczenia' && poziom === i, () => {
     if (widok !== 'cwiczenia') { widok = 'cwiczenia'; lekcja = -1; log('widok: Ćwiczenia'); }
     otworzPoziom(i);
   }, null, pod));
-  pozycja('Karty pracy', widok === 'druk', () => idzDo('druk'));
-  // Motyw — a submenu too; a tap changes the theme at once, the menu and the submenu stay open; later Język goes here too
+  pozycja(nazwaWidoku('druk'), widok === 'druk', () => idzDo('druk'));
+  // Motyw — a submenu too; a tap changes the theme at once, the menu and the submenu stay open
   const liM = h('li', 'oddzielnie'), detM = h('details'), podM = h('ul');
   detM.open = motywOtwarty;
   detM.ontoggle = () => { motywOtwarty = detM.open; };
-  detM.append(h('summary', null, 'Motyw'), podM);
+  detM.append(h('summary', null, tr('Motyw', 'Theme')), podM);
   liM.append(detM);
   ul.append(liM);
   const obecny = document.documentElement.dataset.theme;
@@ -1345,6 +1383,24 @@ function zbudujNawigacje() {
     a.onclick = () => { if (k !== obecny) ustawMotyw(k); };
     li.append(a);
     podM.append(li);
+  });
+  // Język — each language in its own words; a choice reloads the page
+  const liJ = h('li'), detJ = h('details'), podJ = h('ul');
+  detJ.append(h('summary', null, tr('Język', 'Language')), podJ);
+  liJ.append(detJ);
+  ul.append(liJ);
+  [['pl', 'Polski'], ['en', 'English']].forEach(([k, nazwa]) => {
+    const li = h('li'), a = h('a', k === JEZYK ? 'menu-active' : null, nazwa);
+    a.onclick = () => {
+      if (k === JEZYK) return;
+      try { localStorage.setItem('zegar-jezyk', k); } catch (e) {}
+      log(`język: ${k}`);
+      const u = new URL(location.href);
+      u.searchParams.delete('jezyk');
+      location.replace(u.href);
+    };
+    li.append(a);
+    podJ.append(li);
   });
 }
 
@@ -1425,10 +1481,10 @@ function grupa(ul, tytul, opcje, wybrana, podglad, wybierz) {
 function zbudujMenu() {
   const ul = document.getElementById('menu-wyglad');
   ul.textContent = '';
-  grupa(ul, 'Tarcza', STYLE, styl,
+  grupa(ul, tr('Tarcza', 'Dial'), STYLE, styl,
     k => ({ styl: k, cyfry, rama: RAMA[k] || '', t: PODGLAD_T }),
     k => { styl = k; zmienWyglad(); });
-  grupa(ul, 'Cyfry', CYFRY, cyfry,
+  grupa(ul, tr('Cyfry', 'Numbers'), CYFRY, cyfry,
     k => ({ styl, cyfry: k, rama: RAMA[styl] || '', t: PODGLAD_T }),
     k => { cyfry = k; zmienWyglad(); });
 }

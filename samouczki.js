@@ -150,7 +150,7 @@ function samTrening(s) {
     u.gora.setAttribute('d', wtyl ? uplywWycinek(u.m0 - m, m) : uplywWycinek(u.m0, m));
     u.dol.setAttribute('d', !g ? '' : wtyl ? uplywWycinek(u.m0, Math.min(60 - m, 59.9)) : uplywWycinek(u.m0 + m, Math.min(60 - m, 59.9)));
     const d = Math.round(x / 5) * 5, wiersze = [];
-    if (d >= 60) wiersze.push(`${Math.floor(d / 60)} godz.`);
+    if (d >= 60) wiersze.push(`${Math.floor(d / 60)} ${tr('godz.', 'h')}`);
     if (d % 60) wiersze.push(`${d % 60} min`);
     if (wiersze.join() !== u.byl) {
       u.byl = wiersze.join();
@@ -166,7 +166,7 @@ function samTrening(s) {
         t.setAttribute('y', cy + (i - (wiersze.length - 1) / 2) * 10);
       });
     }
-    const start = samCzas(u.t0, cwCyfry24), koniec = samCzas(((u.t0 + (wtyl ? -d : d)) % 1440 + 1440) % 1440, cwCyfry24);
+    const start = samCzasDoby(u.t0), koniec = samCzasDoby(((u.t0 + (wtyl ? -d : d)) % 1440 + 1440) % 1440);
     if (!d) s.wynik(start);
     else s.wynik(wtyl ? `${koniec} → ${start}` : `${start} → ${koniec}`, samMinelo(d, wtyl));
   }
@@ -176,8 +176,8 @@ function samTrening(s) {
     liczby.forEach((e, i) => e.classList.toggle('sam-teraz', i === (Math.floor(q / 60) + 11) % 12));
     s.podpisy(uplyw ? [] : slad);
     if (uplyw) rysujUplyw(uplyw);
-    else if (tryb === 'po') s.wynik(samZdanie(q), samCzas(q, cwCyfry24));
-    else s.wynik(samCzas(q, cwCyfry24), slowami(q));   // as in „Odczytaj"
+    else if (tryb === 'po') s.wynik(samZdanie(q), samCzasDoby(q));
+    else s.wynik(samCzasDoby(q), slowami(q));   // as in „Odczytaj"
   }
 
   function ustawTryb(k) {
@@ -197,7 +197,7 @@ function samTrening(s) {
 
   // the switches under the clock (in .sam-pod, below the captions)
   const rzad = h('div', 'sam-przelaczniki');
-  const przelaczniki = [['po', 'Po i za'], ['uplyw', 'Upływ czasu']].map(([k, nazwa]) => {
+  const przelaczniki = [['po', tr('Po i za', 'Past and to')], ['uplyw', tr('Upływ czasu', 'Time passing')]].map(([k, nazwa]) => {
     const l = h('label'), we = h('input', 'toggle toggle-primary');
     we.type = 'checkbox';
     we.onchange = () => ustawTryb(we.checked ? k : '');
@@ -224,7 +224,7 @@ function samTrening(s) {
   });
 }
 const TRENING = { tylko: '', cyfry: 'minuty', dwa: true, kroki: [
-  { zdanie: 'Przesuwaj wskazówki palcem.', t: 480, pokaz: samTrening }
+  { zdanie: tr('Przesuwaj wskazówki palcem.', 'Move the hands with your finger.'), t: 480, pokaz: samTrening }
 ] };
 
 // „Minęła 1 godzina i 20 minut." · „To było 1 godzinę i 20 minut temu." — d minutes (in steps of 5, so always „minut");
@@ -232,6 +232,7 @@ const TRENING = { tylko: '', cyfry: 'minuty', dwa: true, kroki: [
 const samGodzin = (g, temu) => g === 1 ? (temu ? 'godzinę' : 'godzina')
   : g % 10 >= 2 && g % 10 <= 4 && (g % 100 < 12 || g % 100 > 14) ? 'godziny' : 'godzin';
 function samMinelo(d, temu) {
+  if (EN) return samMineloEn(d, temu);
   const g = Math.floor(d / 60), m = d % 60, czesci = [];
   if (g) czesci.push(`<span class="g">${g} ${samGodzin(g, temu)}</span>`);
   if (m) czesci.push(`<span class="m">${m} minut</span>`);
@@ -240,12 +241,23 @@ function samMinelo(d, temu) {
   return `${cz} ${czesci.join(' i ')}.`;
 }
 
+// English: „1 hour and 20 minutes have passed." · „That was 20 minutes ago."
+function samMineloEn(d, temu) {
+  const g = Math.floor(d / 60), m = d % 60, czesci = [];
+  if (g) czesci.push(`<span class="g">${g} hour${g > 1 ? 's' : ''}</span>`);
+  if (m) czesci.push(`<span class="m">${m} minutes</span>`);
+  if (temu) return `That was ${czesci.join(' and ')} ago.`;
+  return `${czesci.join(' and ')} ${!m && g === 1 ? 'has' : 'have'} passed.`;
+}
+
 // „07:45" — hour in the hour hand's colour, minutes in the minute hand's
 const samCzas =(tm, zapis = cwCyfry) => zapis(tm).replace(/^(\d+):(\d+)$/, '<span class="g">$1</span>:<span class="m">$2</span>');
+// the whole day: „14:25"; English — „2:25 pm"
+const samCzasDoby = tm => EN ? samCzas(tm, cyfry12) + ` <small>${amPm(tm)}</small>` : samCzas(tm, cwCyfry24);
 // level 6: the sentence („Za pięć siódma") with po / za in the colours of the dial halves; all in one <span> — .sam-dwa .sam-duzy
 // centres it in the room for 2 lines
-const samZdanie = tm => `<span>${cwZdanie(tm).replace(/\b(po|za|Za)\b/,
-                                                     w => `<span class="sam-${w.toLowerCase()}">${w}</span>`)}</span>`;
+const samZdanie = tm => `<span>${cwZdanie(tm).replace(EN ? /\b(past|to)\b/ : /\b(po|za|Za)\b/,
+  w => `<span class="sam-${{ past: 'po', to: 'za' }[w] || w.toLowerCase()}">${w}</span>`)}</span>`;
 
 // level 4, step 1: the minute hand moves piece by piece 12 → 3 → 6 → 9 → 12 (from 7:00, up to 60), each piece passed gets tinted,
 // under the clock „15 minut", „30 minut", „45 minut", „60 minut" and from the first piece on the small „15 minut to kwadrans.";
