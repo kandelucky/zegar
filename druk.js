@@ -12,6 +12,8 @@
 //     cwZdanie, the sentences from Lekcje). Always room for 2 lines — the clocks in a row stay level.
 //   Po południu — 12 ↔ 24: a sheet like „Która godzina?", but the child writes the afternoon time — hands
 //     at 8:35 → 20:35; twelve stays 12:xx. Answers: lines „1. 20:35".
+//   AM / PM → 24: both hands, under the clock the time with the time of day („8:35 wieczorem") and the boxes „▢ : ▢";
+//     the child writes it in 24 h. Every pair of tasks has one before noon and one after. Answers: lines „1. 20:35".
 //   Upływ czasu — „Która godzina będzie?": both hands, under the clock „za 20 minut" (5 … 30, forwards only)
 //     and the boxes „▢ : ▢". Answers: lines „1. 09:10".
 //   Upływ czasu — trudniej: the same, but 1 to 3 hours pass, in 5-minute steps — „za 2 godziny" · „za 1 godz. 35 min".
@@ -27,7 +29,7 @@
 // Times: 01:00 … 12:55 in 5-minute steps; on one sheet each hour and each minute value at most once.
 // In the app: Start → the strip above the clock, or ☰ (for checking: index.html?widok=druk&typ=czy&ile=12&odp=1).
 // Uses globals from index.html: h, noweSvg, styl, cyfry, rzutKostki, IKONA_ROZWIN; log (sim-bridge.js); cwTasuj, cwLos,
-// cwCyfry24, cwZdanie (cwiczenia.js), samCzas (samouczki.js), Zegar (tarcza.js).
+// pora (index.html), cwCyfry24, cwZdanie (cwiczenia.js), samCzas (samouczki.js), Zegar (tarcza.js).
 "use strict";
 
 // key · name in the ▾ field · instruction on the sheet
@@ -37,6 +39,7 @@ const DRUK_TYPY = [['dorysuj', 'Dorysuj wskazówkę', 'Dorysuj wskazówkę minut
                    ['godzina', 'Która godzina?', 'Która godzina?'],
                    ['slowa', 'Przeczytaj i narysuj', 'Przeczytaj i narysuj wskazówki.'],
                    ['popo', 'Po południu', 'Która godzina po południu?'],
+                   ['doba', 'AM / PM → 24', 'Jaką godzinę pokaże zegar cyfrowy?'],
                    ['uplyw', 'Upływ czasu', 'Która godzina będzie?'],
                    ['uplyw2', 'Upływ czasu — trudniej', 'Która godzina będzie?'],
                    ['pisz', 'Zapisz słowami', 'Która godzina? Zapisz słowami.']];
@@ -48,6 +51,7 @@ const DRUK_KOSTKA ='<svg width="32" height="32" viewBox="0 0 24 24" fill="none" 
 let drukTyp = 'dorysuj', drukIle = 6, drukOdp = false;
 let drukGodziny = null;                          // 12 random times; the sheet takes the first drukIle
 let drukBledy = null;                            // „Tak czy nie?", for each of the 12: '' right · 'g' wrong hour · 'm' wrong minutes
+let drukPm = null;                               // „AM / PM → 24", for each of the 12: after noon or not
 let drukUplyw = null;                            // „Upływ czasu", for each of the 12: minutes that pass (5 … 30)
 let drukUplyw2 = null;                           // „Upływ czasu — trudniej": 60 … 180, in steps of 5
 try {
@@ -68,6 +72,7 @@ function drukLosuj() {
   const min = cwTasuj([...Array(12).keys()]);
   drukGodziny = cwTasuj([...Array(12).keys()]).map((g, i) => (g + 1) * 60 + min[i] * 5);
   drukBledy = cwTasuj(['g', 'm', 'g', 'm', 'g', 'm']).flatMap(b => cwTasuj(['', b]));
+  drukPm = [...Array(6)].flatMap(() => cwTasuj([false, true]));
   // from :35 on always across the full hour (08:50 + 20 → 09:10) — that comes to nearly half of the tasks, as in Ćwiczenia
   drukUplyw = drukGodziny.map(T => { const od = T % 60 >= 35 ? (60 - T % 60) / 5 : 1; return (od + cwLos(7 - od)) * 5; });
   drukUplyw2 = drukGodziny.map(() => 60 + cwLos(25) * 5);
@@ -100,15 +105,18 @@ function drukZegar(T, bez = 0) {
 // the pages to print: the task sheet and — with answers on — a second one holding only the answers
 function drukStrony() {
   const czy = drukTyp === 'czy', popo = drukTyp === 'popo', slowa = drukTyp === 'slowa', pisz = drukTyp === 'pisz';
+  const doba = drukTyp === 'doba';
   const dlugi = drukTyp === 'uplyw2', uplyw = drukTyp === 'uplyw' || dlugi;
-  const godz = drukTyp === 'godzina' || popo || uplyw;   // boxes under the clock for writing in the time
+  const godz = drukTyp === 'godzina' || popo || doba || uplyw;   // boxes under the clock for writing in the time
   const bez = czy || godz || pisz ? 0 : drukTyp === 'dorysuj' ? 1 : 2;
-  const klasa = `arkusz ile-${drukIle} typ-${uplyw ? 'uplyw' : drukTyp}`;   // both „Upływ czasu" types — the same sheet
+  const klasa = `arkusz ile-${drukIle} typ-${uplyw || doba ? 'uplyw' : drukTyp}`;   // one sheet: „Upływ czasu" and „AM / PM"
   const a = h('div', klasa), siatka = h('div', 'ark-siatka'), odp = h('div', 'ark-odp');
   drukGodziny.slice(0, drukIle).forEach((T, i) => {
     const p = h('div', 'ark-zad'), blad = czy ? drukBledy[i] : '', d = uplyw ? (dlugi ? drukUplyw2 : drukUplyw)[i] : 0;
+    const T24 = doba ? T % 720 + (drukPm[i] ? 720 : 0) : 0;   // minutes since midnight
     p.append(h('span', 'ark-nr', `${i + 1}.`), drukZegar(T, bez));
     if (uplyw) p.append(h('span', 'ark-za', drukZa(d)));
+    if (doba) p.append(h('span', 'ark-za', `${Math.floor(T / 60)}:${cwCyfry24(T).slice(3)} ${pora(T24)}`));
     p.append(godz ? h('div', 'ark-pole', '<i></i><b>:</b><i></i>')
              : pisz ? h('div', 'ark-linie', '<i></i><i></i>')
                   : h('b', null, slowa ? cwZdanie(T) : samCzas(drukNapis(T, blad), cwCyfry24)));
@@ -117,6 +125,7 @@ function drukStrony() {
     const o = h('div');
     if (czy) o.textContent = `${i + 1} ${blad ? 'NIE' : 'TAK'}`;
     else if (pisz) o.textContent = `${i + 1}. ${cwZdanie(T)}`;
+    else if (doba) o.textContent = `${i + 1}. ${cwCyfry24(T24)}`;
     else if (godz) o.textContent = `${i + 1}. ${cwCyfry24(
       uplyw ? (T + d - 60) % 720 + 60                      // 12:50 + 20 → 01:10
       : popo && T < 720 ? T + 720 : T)}`;                  // afternoon: 8:35 → 20:35, 12:35 stays
